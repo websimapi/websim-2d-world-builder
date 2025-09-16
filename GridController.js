@@ -8,6 +8,7 @@ export class GridController {
         this.isMouseDown = false;
         this.selectedTile = null;
         this.anaglyphMode = false;
+        this.anaglyphSettings = { left:'#ff0000', right:'#00ffff', offX:1, offY:0, blend:'lighten', vis:'both', bgMode:'solid', bgColor:'#000000', noiseScale:2, seed:12345 };
 
         this.resize(width, height);
         this.setupEventListeners();
@@ -32,6 +33,12 @@ export class GridController {
         this.drawGrid();
     }
 
+    setAnaglyphSettings(partial) {
+        this.anaglyphSettings = { ...this.anaglyphSettings, ...partial };
+        if (partial.bgMode || partial.noiseScale || partial.seed || partial.regen) this._noiseDirty = true;
+        this.drawGrid();
+    }
+
     updateCanvasSize() {
         this.canvas.width = this.width * this.fontSize;
         this.canvas.height = this.height * this.fontSize;
@@ -50,7 +57,8 @@ export class GridController {
     }
 
     drawGrid() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        const a = this.anaglyphSettings;
+        if (a.bgMode === 'noise') this.drawNoiseBG(); else { this.ctx.fillStyle = a.bgColor; this.ctx.fillRect(0,0,this.canvas.width,this.canvas.height); }
         this.ctx.font = `bold ${this.fontSize}px 'Courier New', Courier, monospace`;
         this.ctx.textBaseline = 'middle';
         this.ctx.textAlign = 'center';
@@ -63,18 +71,9 @@ export class GridController {
                 this.ctx.fillRect(x * this.fontSize, y * this.fontSize, this.fontSize, this.fontSize);
                 
                 if (this.anaglyphMode) {
-                    // Anaglyph Mode: blend both characters
-                    this.ctx.globalCompositeOperation = 'lighten';
-                    
-                    // Draw visible character
-                    this.ctx.fillStyle = tile.fg;
-                    this.ctx.fillText(tile.char, x * this.fontSize + this.fontSize / 2, y * this.fontSize + this.fontSize / 2);
-                    
-                    // Draw hidden character
-                    if (tile.secret_char && tile.secret_char !== ' ') {
-                        this.ctx.fillStyle = tile.secret_fg;
-                        this.ctx.fillText(tile.secret_char, x * this.fontSize + this.fontSize / 2, y * this.fontSize + this.fontSize / 2);
-                    }
+                    this.ctx.globalCompositeOperation = a.blend;
+                    if (a.vis !== 'hidden') { this.ctx.fillStyle = a.left; this.ctx.fillText(tile.char, x * this.fontSize + this.fontSize / 2 - a.offX, y * this.fontSize + this.fontSize / 2 - a.offY); }
+                    if (tile.secret_char && tile.secret_char !== ' ' && a.vis !== 'visible') { this.ctx.fillStyle = a.right; this.ctx.fillText(tile.secret_char, x * this.fontSize + this.fontSize / 2 + a.offX, y * this.fontSize + this.fontSize / 2 + a.offY); }
                     this.ctx.globalCompositeOperation = 'source-over';
 
                 } else {
@@ -88,6 +87,22 @@ export class GridController {
         if (this.selectedTile) {
             this.highlightTile(this.selectedTile.x, this.selectedTile.y);
         }
+    }
+
+    drawNoiseBG() {
+        if (!this.noiseCanvas || this._noiseDirty || this.noiseW !== this.canvas.width || this.noiseH !== this.canvas.height) {
+            const { seed, noiseScale } = this.anaglyphSettings;
+            const nw = Math.max(1, Math.floor(this.canvas.width / noiseScale));
+            const nh = Math.max(1, Math.floor(this.canvas.height / noiseScale));
+            const n = document.createElement('canvas'); n.width = nw; n.height = nh;
+            const nctx = n.getContext('2d', { willReadFrequently: true });
+            const img = nctx.createImageData(nw, nh); let rnd = mulberry32(seed);
+            for (let i=0;i<img.data.length;i+=4){ const v = Math.floor(rnd()*256); img.data[i]=v; img.data[i+1]=v; img.data[i+2]=v; img.data[i+3]=255; }
+            nctx.putImageData(img,0,0); this.noiseCanvas = n; this.noiseW = this.canvas.width; this.noiseH = this.canvas.height; this._noiseDirty = false;
+        }
+        this.ctx.imageSmoothingEnabled = false;
+        this.ctx.drawImage(this.noiseCanvas, 0,0, this.noiseCanvas.width, this.noiseCanvas.height, 0,0, this.canvas.width, this.canvas.height);
+        this.ctx.imageSmoothingEnabled = true;
     }
 
     highlightTile(x, y) {
@@ -152,3 +167,5 @@ export class GridController {
         this.drawGrid();
     }
 }
+
+function mulberry32(a){ return function(){ let t = a += 0x6D2B79F5; t = Math.imul(t ^ t>>>15, t | 1); t ^= t + Math.imul(t ^ t>>>7, t | 61); return ((t ^ t>>>14) >>> 0) / 4294967296; }; }

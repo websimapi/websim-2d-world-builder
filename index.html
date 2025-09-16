@@ -21,6 +21,38 @@
                     <p class="placeholder-text">Select a tile on the grid to edit its properties.</p>
                 </div>
             </div>
+            <div class="panel-section" id="anaglyph-settings">
+                <h3>Anaglyph Settings</h3>
+                <div class="prop-group"><label>Left Color</label><input type="color" id="left-color" value="#ff0000"></div>
+                <div class="prop-group"><label>Right Color</label><input type="color" id="right-color" value="#00ffff"></div>
+                <div class="prop-group"><label>Offset X</label><input type="number" id="offset-x" value="1" min="-10" max="10"></div>
+                <div class="prop-group"><label>Offset Y</label><input type="number" id="offset-y" value="0" min="-10" max="10"></div>
+                <div class="prop-group"><label>Blend</label>
+                    <select id="blend-mode">
+                        <option value="lighten">lighten</option>
+                        <option value="screen">screen</option>
+                        <option value="normal">normal</option>
+                    </select>
+                </div>
+                <div class="prop-group"><label>Visibility</label>
+                    <select id="vis-mode">
+                        <option value="both">both</option>
+                        <option value="visible">visible only</option>
+                        <option value="hidden">hidden only</option>
+                    </select>
+                </div>
+                <h3>Background</h3>
+                <div class="prop-group"><label>Mode</label>
+                    <select id="bg-mode">
+                        <option value="solid">solid</option>
+                        <option value="noise">noise</option>
+                    </select>
+                </div>
+                <div class="prop-group"><label>BG Color</label><input type="color" id="bg-color" value="#000000"></div>
+                <div class="prop-group"><label>Noise Scale</label><input type="number" id="noise-scale" value="2" min="1" max="16"></div>
+                <div class="prop-group"><label>Noise Seed</label><input type="number" id="noise-seed" value="12345"></div>
+                <button id="regen-noise">Regenerate Noise</button>
+            </div>
         </div>
         <div id="main-panel">
             <div id="grid-toolbar">

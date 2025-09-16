@@ -60,6 +60,8 @@ h3 {
     border-bottom: 1px solid var(--border-color);
 }
 
+#anaglyph-settings h3 { margin-top: 0; }
+
 /* Palette */
 #palette {
     display: grid;

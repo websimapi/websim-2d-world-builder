@@ -20,6 +20,19 @@ class App {
         this.fontSizeInput = document.getElementById('font-size');
         this.resizeGridBtn = document.getElementById('resize-grid-btn');
         this.anaglyphModeCheckbox = document.getElementById('anaglyph-mode');
+        this.anaEls = {
+            left: document.getElementById('left-color'),
+            right: document.getElementById('right-color'),
+            offX: document.getElementById('offset-x'),
+            offY: document.getElementById('offset-y'),
+            blend: document.getElementById('blend-mode'),
+            vis: document.getElementById('vis-mode'),
+            bgMode: document.getElementById('bg-mode'),
+            bgColor: document.getElementById('bg-color'),
+            nScale: document.getElementById('noise-scale'),
+            nSeed: document.getElementById('noise-seed'),
+            regen: document.getElementById('regen-noise'),
+        };
     }
 
     initComponents() {
@@ -61,6 +74,21 @@ class App {
         });
         this.anaglyphModeCheckbox.addEventListener('change', (e) => {
             this.gridController.setAnaglyphMode(e.target.checked);
+        });
+
+        const push = () => this.gridController.setAnaglyphSettings({
+            left: this.anaEls.left.value, right: this.anaEls.right.value,
+            offX: parseInt(this.anaEls.offX.value,10)||0, offY: parseInt(this.anaEls.offY.value,10)||0,
+            blend: this.anaEls.blend.value, vis: this.anaEls.vis.value,
+            bgMode: this.anaEls.bgMode.value, bgColor: this.anaEls.bgColor.value,
+            noiseScale: Math.max(1, parseInt(this.anaEls.nScale.value,10)||2),
+            seed: parseInt(this.anaEls.nSeed.value,10)||12345, regen: false
+        });
+        Object.values(this.anaEls).forEach(el => el && el.addEventListener && el.addEventListener('change', push));
+        this.anaEls.regen.addEventListener('click', () => {
+            const s = parseInt(this.anaEls.nSeed.value,10)||12345;
+            this.anaEls.nSeed.value = (s+1);
+            this.gridController.setAnaglyphSettings({ seed: s+1, regen: true });
         });
     }
 
