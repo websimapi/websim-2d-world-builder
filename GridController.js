@@ -7,6 +7,7 @@ export class GridController {
 
         this.isMouseDown = false;
         this.selectedTile = null;
+        this.anaglyphMode = false;
 
         this.resize(width, height);
         this.setupEventListeners();
@@ -25,6 +26,11 @@ export class GridController {
         this.updateCanvasSize();
         this.drawGrid();
     }
+    
+    setAnaglyphMode(enabled) {
+        this.anaglyphMode = enabled;
+        this.drawGrid();
+    }
 
     updateCanvasSize() {
         this.canvas.width = this.width * this.fontSize;
@@ -33,7 +39,7 @@ export class GridController {
 
     initializeGrid() {
         this.gridData = [];
-        const defaultTile = { char: '.', fg: '#555', bg: '#000', secret: 'This is an empty space.' };
+        const defaultTile = { char: '.', fg: '#ff0000', bg: '#000', secret_char: ' ', secret_fg: '#00ffff' };
         for (let y = 0; y < this.height; y++) {
             const row = [];
             for (let x = 0; x < this.width; x++) {
@@ -55,9 +61,27 @@ export class GridController {
                 // Draw background
                 this.ctx.fillStyle = tile.bg;
                 this.ctx.fillRect(x * this.fontSize, y * this.fontSize, this.fontSize, this.fontSize);
-                // Draw character
-                this.ctx.fillStyle = tile.fg;
-                this.ctx.fillText(tile.char, x * this.fontSize + this.fontSize / 2, y * this.fontSize + this.fontSize / 2);
+                
+                if (this.anaglyphMode) {
+                    // Anaglyph Mode: blend both characters
+                    this.ctx.globalCompositeOperation = 'lighten';
+                    
+                    // Draw visible character
+                    this.ctx.fillStyle = tile.fg;
+                    this.ctx.fillText(tile.char, x * this.fontSize + this.fontSize / 2, y * this.fontSize + this.fontSize / 2);
+                    
+                    // Draw hidden character
+                    if (tile.secret_char && tile.secret_char !== ' ') {
+                        this.ctx.fillStyle = tile.secret_fg;
+                        this.ctx.fillText(tile.secret_char, x * this.fontSize + this.fontSize / 2, y * this.fontSize + this.fontSize / 2);
+                    }
+                    this.ctx.globalCompositeOperation = 'source-over';
+
+                } else {
+                    // Normal Mode: draw only visible character
+                    this.ctx.fillStyle = tile.fg;
+                    this.ctx.fillText(tile.char, x * this.fontSize + this.fontSize / 2, y * this.fontSize + this.fontSize / 2);
+                }
             }
         }
 
@@ -117,7 +141,7 @@ export class GridController {
 
     paintTile(x, y) {
         const currentTile = this.getCurrentTile();
-        this.gridData[y][x] = { ...currentTile, secret: '' }; // Reset secret when painting
+        this.gridData[y][x] = { ...currentTile }; 
         this.drawGrid();
     }
 

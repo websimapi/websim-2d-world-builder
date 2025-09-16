@@ -19,14 +19,16 @@ class App {
         this.gridHeightInput = document.getElementById('grid-height');
         this.fontSizeInput = document.getElementById('font-size');
         this.resizeGridBtn = document.getElementById('resize-grid-btn');
+        this.anaglyphModeCheckbox = document.getElementById('anaglyph-mode');
     }
 
     initComponents() {
         const initialTile = {
             char: '#',
-            fg: '#33ff33',
-            bg: '#222222',
-            secret: ''
+            fg: '#ff0000',
+            bg: '#000000',
+            secret_char: '.',
+            secret_fg: '#00ffff'
         };
 
         this.propertiesController = new PropertiesController(
@@ -57,6 +59,9 @@ class App {
         this.fontSizeInput.addEventListener('input', (e) => {
             this.gridController.setFontSize(parseInt(e.target.value, 10));
         });
+        this.anaglyphModeCheckbox.addEventListener('change', (e) => {
+            this.gridController.setAnaglyphMode(e.target.checked);
+        });
     }
 
     resizeGrid() {
@@ -74,4 +79,3 @@ class App {
 document.addEventListener('DOMContentLoaded', () => {
     new App();
 });
-
