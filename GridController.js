@@ -1,5 +1,3 @@
-
-```
 export class GridController {
     constructor(canvas, width, height, onTileSelect, getCurrentTile) {
         this.canvas = canvas;
@@ -85,7 +83,7 @@ export class GridController {
         const x = Math.floor((e.clientX - rect.left) / this.fontSize);
         const y = Math.floor((e.clientY - rect.top) / this.fontSize);
 
-        if (x < 0 || x >= this.width || y < 0 || y >= this.height) return;
+        if (x < 0 || x >= this.width || y < 0 || y >= this.height) return null;
 
         return { x, y };
     }
@@ -106,7 +104,7 @@ export class GridController {
         this.canvas.addEventListener('contextmenu', e => e.preventDefault());
 
         this.canvas.addEventListener('mousemove', (e) => {
-            if (this.isMouseDown && e.button === 0) {
+            if (this.isMouseDown && e.buttons === 1) {
                 const tileCoords = this.handleCanvasEvent(e);
                 if (tileCoords) this.paintTile(tileCoords.x, tileCoords.y);
             }
@@ -119,7 +117,7 @@ export class GridController {
 
     paintTile(x, y) {
         const currentTile = this.getCurrentTile();
-        this.gridData[y][x] = { ...currentTile };
+        this.gridData[y][x] = { ...currentTile, secret: '' }; // Reset secret when painting
         this.drawGrid();
     }
 

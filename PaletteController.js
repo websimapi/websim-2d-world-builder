@@ -1,5 +1,3 @@
-
-```
 export class PaletteController {
     constructor(container, initialTile) {
         this.container = container;
@@ -24,7 +22,7 @@ export class PaletteController {
             el.style.color = tile.fg;
             el.style.backgroundColor = tile.bg;
             
-            if (tile.char === this.currentTile.char) {
+            if (tile.char === this.currentTile.char && tile.fg === this.currentTile.fg && tile.bg === this.currentTile.bg) {
                 el.classList.add('selected');
             }
 
