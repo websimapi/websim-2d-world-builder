@@ -1,5 +1,3 @@
-
-```javascript
 export class PaletteController {
     constructor(container, initialTile) {
         this.container = container;
