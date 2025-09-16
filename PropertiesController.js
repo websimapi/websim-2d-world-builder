@@ -55,4 +55,3 @@ export class PropertiesController {
         this.onUpdate(this.selectedTile, updatedProps);
     }
 }
-
